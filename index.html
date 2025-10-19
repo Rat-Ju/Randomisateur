@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Générateur Aléatoire Ultime</title>
+    <!-- Chargement de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            /* Correction: Empêche le défilement horizontal non désiré */
+            overflow-x: hidden; 
+        }
+        .card {
+            background-color: #ffffff;
+            box-shadow: 0 10px 20px rgba(17, 24, 39, 0.08);
+            transition: all 0.3s ease-in-out;
+            border: 1px solid #e2e8f0;
+        }
+        .setting-group {
+            border: 2px solid;
+        }
+        input[type="number"], input[type="text"], textarea, select {
+            transition: all 0.2s;
+        }
+        input[type="number"]:focus, input[type="text"]:focus, textarea:focus, select:focus {
+            border-color: #0ea5e9;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.3);
+        }
+        .checkbox-custom:checked {
+            background-color: #0ea5e9;
+            border-color: #0ea5e9;
+        }
+
+        /* Styles Tooltip */
+        .tooltip-container {
+            position: relative;
+        }
+        .tooltip-content {
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.3s, visibility 0.3s;
+            max-width: 90vw;
+            white-space: normal;
+        }
+        .group:hover .tooltip-content,
+        .group:focus-within .tooltip-content { 
+            visibility: visible;
+            opacity: 1;
+        }
+        
+        .text-wrap-full {
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        /* Style pour les labels des checkboxes et radios */
+        .interactive-label {
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 4px;
+            margin: -4px;
+            border-radius: 6px;
+            transition: background-color 0.1s;
+        }
+        
+        .interactive-label input[type="radio"] {
+            /* Retirer les styles par défaut pour utiliser les classes CSS */
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            border: 2px solid #9ca3af;
+            border-radius: 50%;
+            height: 16px;
+            width: 16px;
+            margin-right: 8px;
+            transition: all 0.15s;
+        }
+
+        .interactive-label input[type="radio"]:checked {
+            border-color: #0ea5e9;
+            background-color: #0ea5e9;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.3);
+        }
+    </style>
+</head>
+<body class="p-4 flex items-center justify-center min-h-screen">
+
+    <div class="card w-full max-w-6xl p-6 md:p-10 rounded-2xl">
+        <h1 class="text-3xl md:text-5xl font-black text-gray-900 mb-2 text-center flex items-center justify-center">
+            <span class="mr-3 text-sky-500">🚀</span> Générateur ULTIME SANS LIMITE
+        </h1>
+        <p class="text-gray-500 mb-10 text-center text-md font-semibold">
+            Plus de 30 options. Confirmation nécessaire au-delà de 10 000 caractères.
+        </p>
+
+        <form id="generatorForm" class="space-y-8">
+
+            <!-- LIGNE 1: LONGUEUR, CARACTÈRES, EXCLUSIONS -->
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- COLONNE 1.1: Structure de Base & Longueur -->
+                <fieldset class="setting-group border-sky-300 rounded-xl p-6 bg-sky-50/50">
+                    <legend class="px-3 text-xl font-extrabold text-sky-800">Structure de Base & Longueur</legend>
+
+                    <div class="space-y-4">
+                         <!-- Longueur Totale -->
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label for="totalLength" class="block text-sm font-semibold text-gray-700">Longueur Totale de la Chaîne</label>
+                                 <div class="tooltip-container group relative">
+                                    <span tabindex="0" class="text-sky-500 cursor-help font-extrabold focus:outline-none focus:ring-2 focus:ring-sky-500 rounded-full w-5 h-5 flex items-center justify-center text-lg leading-none">ⓘ</span>
+                                    <div class="tooltip-content absolute z-20 w-64 p-3 text-xs font-normal text-white bg-gray-800 rounded-lg shadow-xl top-full right-0 mt-2 md:top-1/2 md:left-full md:transform md:-translate-y-1/2 md:translate-x-3">
+                                        Définit le nombre total de caractères. Ce nombre est ignoré en mode UUID ou Nombre Structuré.
+                                    </div>
+                                </div>
+                            </div>
+                            <input type="number" id="totalLength" value="32" min="1" class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm">
+                        </div>
+
+                        <!-- Exclure Ces Caractères -->
+                        <div>
+                             <div class="flex items-center justify-between mb-1">
+                                <label for="excludeChars" class="block text-sm font-semibold text-gray-700">Exclure ces Caractères (ex: 0OoI1)</label>
+                                <div class="tooltip-container group relative">
+                                    <span tabindex="0" class="text-sky-500 cursor-help font-extrabold focus:outline-none focus:ring-2 focus:ring-sky-500 rounded-full w-5 h-5 flex items-center justify-center text-lg leading-none">ⓘ</span>
+                                    <div class="tooltip-content absolute z-20 w-64 p-3 text-xs font-normal text-white bg-gray-800 rounded-lg shadow-xl top-full right-0 mt-2 md:top-1/2 md:left-full md:transform md:-translate-y-1/2 md:translate-x-3">
+                                        Retire ces caractères du jeu final, même s'ils sont cochés ci-dessous (priorité la plus haute).
+                                    </div>
+                                </div>
+                            </div>
+                            <input type="text" id="excludeChars" value="" class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm" placeholder="Caractères à ignorer">
+                        </div>
+                         <!-- DÉMARRER PAR TYPE -->
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label for="startType" class="block text-sm font-semibold text-gray-700">Commencer par Type de Caractère</label>
+                                <div class="tooltip-container group relative">
+                                    <span tabindex="0" class="text-sky-500 cursor-help font-extrabold focus:outline-none focus:ring-2 focus:ring-sky-500 rounded-full w-5 h-5 flex items-center justify-center text-lg leading-none">ⓘ</span>
+                                    <div class="tooltip-content absolute z-20 w-64 p-3 text-xs font-normal text-white bg-gray-800 rounded-lg shadow-xl top-full right-0 mt-2 md:top-1/2 md:left-full md:transform md:-translate-y-1/2 md:-translate-x-3">
+                                        Assure que le premier caractère généré est du type spécifié. Nécessite que le type soit inclus dans le jeu de caractères.
+                                    </div>
+                                </div>
+                            </div>
+                            <select id="startType" class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm bg-white">
+                                <option value="ANY">Aléatoire (Any)</option>
+                                <option value="LETTER">Lettre (A-Z/a-z)</option>
+                                <option value="DIGIT">Chiffre (0-9)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <p id="errorString" class="text-sm text-red-600 hidden font-medium mt-4"></p>
+                </fieldset>
+
+                <!-- COLONNE 1.2: Jeux de Caractères et Exclusions Avancées -->
+                <fieldset class="setting-group border-indigo-300 rounded-xl p-6 bg-indigo-50/50">
+                    <legend class="px-3 text-xl font-extrabold text-indigo-800">Jeux Standards & Exclusions</legend>
+                    <div class="grid grid-cols-2 gap-4">
+                        <label class="interactive-label hover:bg-indigo-100">
+                            <input type="checkbox" id="includeUppercase" checked class="checkbox-custom h-5 w-5 text-indigo-600 rounded">
+                            <span class="ml-2">Majuscules (A-Z)</span>
+                        </label>
+                        <label class="interactive-label hover:bg-indigo-100">
+                            <input type="checkbox" id="includeLowercase" checked class="checkbox-custom h-5 w-5 text-indigo-600 rounded">
+                            <span class="ml-2">Minuscules (a-z)</span>
+                        </label>
+                        <label class="interactive-label hover:bg-indigo-100">
+                            <input type="checkbox" id="includeNumbers" checked class="checkbox-custom h-5 w-5 text-indigo-600 rounded">
+                            <span class="ml-2">Chiffres (0-9)</span>
+                        </label>
+                        <label class="interactive-label hover:bg-indigo-100">
+                            <input type="checkbox" id="usePresetSpecial" checked class="checkbox-custom h-5 w-5 text-indigo-600 rounded">
+                            <span class="ml-2">Symboles (!@#$...)</span>
+                        </label>
+                        
+                        <!-- EXCLUSIONS AVANCÉES -->
+                        <label class="interactive-label hover:bg-indigo-100">
+                            <input type="checkbox" id="excludeVowels" class="checkbox-custom h-5 w-5 text-indigo-600 rounded">
+                            <span class="ml-2">Exclure Voyelles (A,E,I...)</span>
+                        </label>
+                        <label class="interactive-label hover:bg-indigo-100">
+                            <input type="checkbox" id="excludeAmbiguous" class="checkbox-custom h-5 w-5 text-indigo-600 rounded">
+                            <span class="ml-2">Exclure Ambigus (1,l,I,0,O)</span>
+                        </label>
+                        
+                         <!-- CONTRAINTES -->
+                         <div class="flex items-center">
+                            <label class="interactive-label hover:bg-indigo-100">
+                                <input type="checkbox" id="minInclude" class="checkbox-custom h-5 w-5 text-indigo-600 rounded">
+                                <span class="ml-2">Garantir 1 de chaque Type</span>
+                            </label>
+                             <div class="tooltip-container group relative ml-1">
+                                <span tabindex="0" class="text-indigo-500 cursor-help font-extrabold focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded-full w-5 h-5 flex items-center justify-center text-lg leading-none">ⓘ</span>
+                                <div class="tooltip-content absolute z-20 w-64 p-3 text-xs font-normal text-white bg-gray-800 rounded-lg shadow-xl top-full right-0 mt-2 md:top-1/2 md:left-full md:transform md:-translate-y-1/2 md:translate-x-3">
+                                    Assure qu'au moins un caractère de chaque jeu de type (Maj, Min, Chiffre, Symbole) est inclus dans le résultat final, si le type est sélectionné.
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <label class="interactive-label hover:bg-indigo-100">
+                            <input type="checkbox" id="noAdjacentRepeat" class="checkbox-custom h-5 w-5 text-indigo-600 rounded">
+                            <span class="ml-2">Pas de Répétitions Adjacentes</span>
+                        </label>
+                         <label class="interactive-label hover:bg-indigo-100">
+                            <input type="checkbox" id="uniqueCharsOnly" class="checkbox-custom h-5 w-5 text-indigo-600 rounded">
+                            <span class="ml-2">Caractères Uniques (non répétables)</span>
+                        </label>
+                    </div>
+
+                    <div class="mt-6 border-t pt-4 border-indigo-200">
+                         <!-- Caractères Personnalisés Externes -->
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-sm font-semibold text-gray-700" for="externalCustomChars">Caractères Externes (Ex: 🚀🔑)</label>
+                             <div class="tooltip-container group relative ml-1">
+                                <span tabindex="0" class="text-indigo-500 cursor-help font-extrabold focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded-full w-5 h-5 flex items-center justify-center text-lg leading-none">ⓘ</span>
+                                <div class="tooltip-content absolute z-20 w-64 p-3 text-xs font-normal text-white bg-gray-800 rounded-lg shadow-xl top-full right-0 mt-2 md:top-1/2 md:left-full md:-translate-y-1/2 md:translate-x-3">
+                                    Ajoute n'importe quel caractère Unicode non standard dans votre jeu de génération.
+                                </div>
+                            </div>
+                        </div>
+                        <textarea id="externalCustomChars" rows="1" class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm resize-none text-wrap-full" placeholder="Ex: AéÉß€"></textarea>
+                         <label class="interactive-label hover:bg-indigo-100 mt-2">
+                            <input type="checkbox" id="useExternalCustom" class="checkbox-custom h-5 w-5 text-indigo-600 rounded">
+                            <span class="ml-2">Inclure ce jeu de caractères externe</span>
+                        </label>
+                    </div>
+                </fieldset>
+
+                 <!-- COLONNE 1.3: Poids et Formats Spéciaux -->
+                <fieldset class="setting-group border-amber-300 rounded-xl p-6 bg-amber-50/50">
+                    <legend class="px-3 text-xl font-extrabold text-amber-800">Poids & Formats Spéciaux</legend>
+
+                    <!-- POIDS DES CARACTÈRES -->
+                    <div>
+                         <div class="flex items-center justify-between mb-1">
+                            <label for="charWeights" class="block text-sm font-semibold text-gray-700">Poids/Fréquence des Caractères</label>
+                            <div class="tooltip-container group relative">
+                                <span tabindex="0" class="text-amber-500 cursor-help font-extrabold focus:outline-none focus:ring-2 focus:ring-amber-500 rounded-full w-5 h-5 flex items-center justify-center text-lg leading-none">ⓘ</span>
+                                <div class="tooltip-content absolute z-20 w-64 p-3 text-xs font-normal text-white bg-gray-800 rounded-lg shadow-xl top-full right-0 mt-2 md:top-1/2 md:left-full md:transform md:-translate-y-1/2 md:translate-x-3">
+                                    Définissez la fréquence (Ex: A:10, B:1). Le jeu de caractères pondéré prend la priorité sur le jeu standard. Laisse vide pour une fréquence uniforme.
+                                </div>
+                            </div>
+                        </div>
+                        <textarea id="charWeights" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm resize-none font-mono text-wrap-full" placeholder="Ex: A:5, 0:2, !:1"></textarea>
+                    </div>
+
+                    <div class="mt-6 border-t pt-4 border-amber-200 space-y-3">
+                        <h4 class="text-md font-bold text-gray-700 mb-2">Modes de Codage (Prioritaires)</h4>
+                        
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="interactive-label hover:bg-amber-100">
+                                <input type="checkbox" id="base64Mode" class="checkbox-custom h-5 w-5 text-amber-600 rounded">
+                                <span class="ml-2">Sortie en Base64</span>
+                            </label>
+                             <label class="interactive-label hover:bg-amber-100">
+                                <input type="checkbox" id="hexMode" class="checkbox-custom h-5 w-5 text-amber-600 rounded">
+                                <span class="ml-2">Sortie en Hexadécimal</span>
+                            </label>
+                        </div>
+                        
+                        <div class="flex items-center justify-between">
+                            <label class="interactive-label hover:bg-amber-100">
+                                <input type="checkbox" id="uuidMode" class="checkbox-custom h-5 w-5 text-amber-600 rounded">
+                                <span class="ml-2">Mode UUID v4</span>
+                            </label>
+                             <div class="tooltip-container group relative ml-1">
+                                <span tabindex="0" class="text-amber-500 cursor-help font-extrabold focus:outline-none focus:ring-2 focus:ring-amber-500 rounded-full w-5 h-5 flex items-center justify-center text-lg leading-none">ⓘ</span>
+                                <div class="tooltip-content absolute z-20 w-64 p-3 text-xs font-normal text-white bg-gray-800 rounded-lg shadow-xl top-full right-0 mt-2 md:top-1/2 md:left-full md:transform md:-translate-y-1/2 md:translate-x-3">
+                                    Ces modes spéciaux (Base64, Hex, UUID) annulent la plupart des options de longueur, groupement et jeu de caractères.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </fieldset>
+            </div>
+
+
+            <!-- LIGNE 2: OPTIONS AVANCÉES (GROUPEMENT, REMPLISSAGE, CASSE, SORTIE MULTIPLE) -->
+            <fieldset class="setting-group border-purple-400 rounded-xl p-6 bg-purple-50/50">
+                <legend class="px-3 text-xl font-extrabold text-purple-800">Groupement & Formatage Avancé</legend>
+                
+                <div class="grid md:grid-cols-4 gap-6">
+
+                    <!-- Colonne 1: Groupement -->
+                    <div class="space-y-4">
+                        <h4 class="text-md font-bold text-gray-700">Groupement</h4>
+                         <div class="tooltip-container group relative">
+                            <span tabindex="0" class="text-purple-500 cursor-help font-extrabold focus:outline-none focus:ring-2 focus:ring-purple-500 rounded-full w-5 h-5 flex items-center justify-center text-lg leading-none">ⓘ</span>
+                            <div class="tooltip-content absolute z-20 w-64 p-3 text-xs font-normal text-white bg-gray-800 rounded-lg shadow-xl top-full left-0 mt-2 md:top-1/2 md:left-full md:transform md:-translate-y-1/2 md:translate-x-3">
+                                Le groupement applique le délimiteur tous les 'N' caractères. Le Groupement à Droite est souvent utilisé pour les nombres.
+                            </div>
+                        </div>
+                        <div>
+                            <label for="groupSize" class="block text-sm font-semibold text-gray-700 mb-1">Taille du Groupe (0 pour désactiver)</label>
+                            <input type="number" id="groupSize" value="4" min="0" class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm">
+                        </div>
+                        <div>
+                            <label for="groupDelimiter" class="block text-sm font-semibold text-gray-700 mb-1">Délimiteur de Groupe</label>
+                            <input type="text" id="groupDelimiter" value="-" maxlength="5" class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm" placeholder="- ou _">
+                        </div>
+                        
+                        <label class="interactive-label hover:bg-purple-100">
+                            <input type="checkbox" id="groupFromRight" class="checkbox-custom h-5 w-5 text-purple-600 rounded">
+                            <span class="ml-2">Commencer le Groupement à Droite</span>
+                        </label>
+                         <label class="interactive-label hover:bg-purple-100">
+                            <input type="checkbox" id="skipLastDelimiter" class="checkbox-custom h-5 w-5 text-purple-600 rounded">
+                            <span class="ml-2">Ignorer le Délimiteur Final</span>
+                        </label>
+                    </div>
+                    
+                    <!-- Colonne 2: Transformation & Casse -->
+                    <div class="space-y-4">
+                         <h4 class="text-md font-bold text-gray-700 mb-3">Transformation & Casse</h4>
+                        
+                         <!-- NOUVEAUTÉ 1: DÉCALAGE DE CARACTÈRES -->
+                        <div>
+                             <div class="flex items-center justify-between mb-1">
+                                <label for="charShiftAmount" class="block text-sm font-semibold text-gray-700">Décalage de Caractères (0-25)</label>
+                                <div class="tooltip-container group relative">
+                                    <span tabindex="0" class="text-purple-500 cursor-help font-extrabold focus:outline-none focus:ring-2 focus:ring-purple-500 rounded-full w-5 h-5 flex items-center justify-center text-lg leading-none">ⓘ</span>
+                                    <div class="tooltip-content absolute z-20 w-64 p-3 text-xs font-normal text-white bg-gray-800 rounded-lg shadow-xl top-full right-0 mt-2 md:top-1/2 md:left-full md:transform md:-translate-y-1/2 md:translate-x-3">
+                                        Applique un chiffrement de César : A+1=B. Affecte les lettres (A-Z, a-z) et les chiffres (0-9).
+                                    </div>
+                                </div>
+                            </div>
+                            <input type="number" id="charShiftAmount" value="0" min="0" max="25" class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm">
+                        </div>
+
+                         <!-- NOUVEAUTÉ 2: CONTRAINTE DE POSITION -->
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label for="positionConstraint" class="block text-sm font-semibold text-gray-700">Contrainte de Position (Chiffres)</label>
+                                <div class="tooltip-container group relative">
+                                    <span tabindex="0" class="text-purple-500 cursor-help font-extrabold focus:outline-none focus:ring-2 focus:ring-purple-500 rounded-full w-5 h-5 flex items-center justify-center text-lg leading-none">ⓘ</span>
+                                    <div class="tooltip-content absolute z-20 w-64 p-3 text-xs font-normal text-white bg-gray-800 rounded-lg shadow-xl top-full right-0 mt-2 md:top-1/2 md:left-full md:transform md:-translate-y-1/2 md:-translate-x-3">
+                                        Force un chiffre à apparaître uniquement aux positions Paires (index 0, 2, 4...) ou Impaires (index 1, 3, 5...).
+                                    </div>
+                                </div>
+                            </div>
+                            <select id="positionConstraint" class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm bg-white">
+                                <option value="NONE">Aucune</option>
+                                <option value="EVEN">Forcer Chiffres en Position Paire</option>
+                                <option value="ODD">Forcer Chiffres en Position Impaire</option>
+                            </select>
+                        </div>
+                        
+                        <label class="interactive-label hover:bg-purple-100">
+                            <input type="checkbox" id="alternateCase" class="checkbox-custom h-5 w-5 text-purple-600 rounded">
+                            <span class="ml-2">Casse Alternée (aBcD)</span>
+                        </label>
+                        <label class="interactive-label hover:bg-purple-100">
+                            <input type="checkbox" id="titleCase" class="checkbox-custom h-5 w-5 text-purple-600 rounded">
+                            <span class="ml-2">Majuscule au début de chaque Groupe</span>
+                        </label>
+                        
+                         <!-- NOUVEAUTÉ 4: STANDARDISATION DE CASSE -->
+                        <div class="mt-4 pt-2 border-t border-purple-200">
+                            <p class="text-sm font-bold text-gray-700 mb-1">Standardisation Finale :</p>
+                            <div class="flex space-x-4">
+                                <label class="interactive-label text-sm hover:bg-purple-100">
+                                    <input type="radio" name="caseStandardization" id="caseNone" value="NONE" checked class="h-4 w-4 text-purple-600">
+                                    <span class="ml-1">Normal</span>
+                                </label>
+                                <label class="interactive-label text-sm hover:bg-purple-100">
+                                    <input type="radio" name="caseStandardization" id="caseUpper" value="UPPER" class="h-4 w-4 text-purple-600">
+                                    <span class="ml-1">TOUT MAJ.</span>
+                                </label>
+                                <label class="interactive-label text-sm hover:bg-purple-100">
+                                    <input type="radio" name="caseStandardization" id="caseLower" value="LOWER" class="h-4 w-4 text-purple-600">
+                                    <span class="ml-1">tout min.</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Colonne 3: Préfixes/Suffixes & Checksum -->
+                    <div class="space-y-4">
+                        <h4 class="text-md font-bold text-gray-700">Préfixes/Suffixes</h4>
+                        
+                        <!-- NOUVEAUTÉ 3: PRÉFIXE LISTE -->
+                        <div class="border border-purple-300 rounded-lg p-3 bg-purple-100/50">
+                            <label class="interactive-label text-sm font-semibold text-gray-700 mb-1" for="prefixList">Préfixes/Suffixes Aléatoires (Séparés par ligne)</label>
+                            <textarea id="prefixList" rows="2" class="w-full px-2 py-1 text-sm border border-gray-300 rounded-lg shadow-sm resize-none" placeholder="Ex: ID-\nLIC-\nAUTH-"></textarea>
+                            <div class="flex items-center mt-2">
+                                <label class="interactive-label hover:bg-purple-200">
+                                    <input type="radio" name="listType" id="listPrefix" value="PREFIX" class="h-4 w-4 text-purple-600">
+                                    <span class="ml-2">Utiliser comme Préfixe</span>
+                                </label>
+                                <label class="interactive-label hover:bg-purple-200 ml-4">
+                                    <input type="radio" name="listType" id="listSuffix" value="SUFFIX" class="h-4 w-4 text-purple-600">
+                                    <span class="ml-2">Utiliser comme Suffixe</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <label class="interactive-label hover:bg-purple-100">
+                            <input type="checkbox" id="datePrefix" class="checkbox-custom h-5 w-5 text-purple-600 rounded">
+                            <span class="ml-2">Préfixe Date (YYYYMMDD)</span>
+                        </label>
+                        <label class="interactive-label hover:bg-purple-100">
+                            <input type="checkbox" id="timestampSuffix" class="checkbox-custom h-5 w-5 text-purple-600 rounded">
+                            <span class="ml-2">Suffixe Timestamp UNIX (ms)</span>
+                        </label>
+                        <div>
+                            <label for="prefix" class="block text-sm font-semibold text-gray-700 mb-1">Préfixe Manuel</label>
+                            <input type="text" id="prefix" value="" class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm" placeholder="Ex: ID_">
+                        </div>
+                        <div>
+                            <label for="suffix" class="block text-sm font-semibold text-gray-700 mb-1">Suffixe Manuel</label>
+                            <input type="text" id="suffix" value="" class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm" placeholder="Ex: _FIN">
+                        </div>
+                    </div>
+                    
+                    <!-- Colonne 4: Remplissage/Checksum & Sortie Multiple -->
+                    <div class="space-y-4">
+                         <h4 class="text-md font-bold text-gray-700">Remplissage & Checksum</h4>
+                        <div class="tooltip-container group relative">
+                            <span tabindex="0" class="text-purple-500 cursor-help font-extrabold focus:outline-none focus:ring-2 focus:ring-purple-500 rounded-full w-5 h-5 flex items-center justify-center text-lg leading-none">ⓘ</span>
+                            <div class="tooltip-content absolute z-20 w-64 p-3 text-xs font-normal text-white bg-gray-800 rounded-lg shadow-xl top-full right-0 mt-2 md:top-1/2 md:left-full md:-translate-y-1/2 md:-translate-x-3">
+                                Le remplissage (padding) ajuste la longueur de la chaîne (avec préfixes/suffixes) à la "Longueur Cible Fixe" en ajoutant/retirant des caractères au début ou à la fin.
+                            </div>
+                        </div>
+                        <div>
+                            <label for="paddingLength" class="block text-sm font-semibold text-gray-700 mb-1">Longueur Cible Fixe (0 = Ignorer)</label>
+                            <input type="number" id="paddingLength" value="0" min="0" class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm">
+                        </div>
+                        <div>
+                            <label for="paddingChar" class="block text-sm font-semibold text-gray-700 mb-1">Caractère de Remplissage (1 seul)</label>
+                            <input type="text" id="paddingChar" value="0" maxlength="1" class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm" placeholder="Ex: 0">
+                        </div>
+                        <div>
+                            <label for="paddingDirection" class="block text-sm font-semibold text-gray-700 mb-1">Direction de Remplissage</label>
+                            <select id="paddingDirection" class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm bg-white">
+                                <option value="LEFT">Gauche (remplit à gauche)</option>
+                                <option value="RIGHT">Droite (remplit à droite)</option>
+                            </select>
+                        </div>
+
+                         <!-- NOUVEAUTÉ 5: CHECKSUM -->
+                         <div class="mt-4 pt-2 border-t border-purple-200">
+                             <div class="flex items-center justify-between">
+                                <label class="interactive-label hover:bg-purple-100">
+                                    <input type="checkbox" id="appendChecksum" class="checkbox-custom h-5 w-5 text-purple-600 rounded">
+                                    <span class="ml-2">Ajouter Checksum (Mod 10)</span>
+                                </label>
+                                <div class="tooltip-container group relative ml-1">
+                                    <span tabindex="0" class="text-purple-500 cursor-help font-extrabold focus:outline-none focus:ring-2 focus:ring-purple-500 rounded-full w-5 h-5 flex items-center justify-center text-lg leading-none">ⓘ</span>
+                                    <div class="tooltip-content absolute z-20 w-64 p-3 text-xs font-normal text-white bg-gray-800 rounded-lg shadow-xl top-full right-0 mt-2 md:top-1/2 md:left-full md:-translate-y-1/2 md:-translate-x-3">
+                                        Ajoute un seul chiffre calculé (somme de tous les chiffres mod 10) pour la vérification de base.
+                                    </div>
+                                </div>
+                            </div>
+                         </div>
+
+                        <h4 class="text-md font-bold text-gray-700 mt-6">Sortie Multiple</h4>
+                        <div>
+                            <label for="numResults" class="block text-sm font-semibold text-gray-700 mb-1">Nombre de Résultats à Générer</label>
+                            <input type="number" id="numResults" value="1" min="1" class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm">
+                        </div>
+                        <div>
+                            <label for="lineDelimiter" class="block text-sm font-semibold text-gray-700 mb-1">Séparateur de Ligne</label>
+                            <select id="lineDelimiter" class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm bg-white">
+                                <option value="\n">Nouvelle Ligne (Enter)</option>
+                                <option value=";">Point-Virgule (;)</option>
+                                <option value=",">Virgule (,)</option>
+                                <option value="SPACE">Espace</option>
+                            </select>
+                        </div>
+                    </div>
+
+                </div>
+            </fieldset>
+
+            <!-- LIGNE 3: OPTIONS NOMBRE STRUCTURÉ -->
+            <fieldset class="setting-group border-green-400 rounded-xl p-6 bg-green-50/50">
+                <legend class="px-3 text-xl font-extrabold text-green-800">Nombre Structuré (Mode Prioritaire)</legend>
+                
+                <div class="flex items-start justify-between mb-4">
+                    <label class="flex items-center text-lg font-bold text-gray-700 cursor-pointer hover:bg-green-100 p-1 -m-1 rounded-md transition duration-100" for="structureAsNumber">
+                        <input type="checkbox" id="structureAsNumber" class="checkbox-custom h-5 w-5 text-green-600 rounded">
+                        <span class="ml-2">Activer le mode Nombre Structuré</span>
+                    </label>
+                    <div class="tooltip-container group relative ml-4">
+                        <span tabindex="0" class="text-green-500 cursor-help font-extrabold focus:outline-none focus:ring-2 focus:ring-green-500 rounded-full w-5 h-5 flex items-center justify-center text-lg leading-none">ⓘ</span>
+                        <div class="tooltip-content absolute z-20 w-64 p-3 text-xs font-normal text-white bg-gray-800 rounded-lg shadow-xl top-full right-0 mt-2 md:top-1/2 md:left-full md:transform md:-translate-y-1/2 md:translate-x-3">
+                            Ce mode génère un nombre précis et ignore la plupart des autres options de chaîne (longueur, caractères, etc.).
+                        </div>
+                    </div>
+                </div>
+
+                <div id="numberDetails" class="space-y-4 pt-4 border-t border-green-300 hidden">
+                    
+                    <h4 class="text-md font-bold text-gray-700 mb-2">Structure Chiffres</h4>
+                    <div class="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-4">
+                        <div class="flex-1">
+                            <label for="digitsBefore" class="block text-sm font-medium text-gray-700">Chiffres AVANT la décimale</label>
+                            <input type="number" id="digitsBefore" value="8" min="1" class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm">
+                        </div>
+
+                        <div class="flex-1">
+                            <label for="digitsAfter" class="block text-sm font-medium text-gray-700">Chiffres APRÈS la décimale (0 pour entier)</label>
+                            <input type="number" id="digitsAfter" value="6" min="0" class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm">
+                        </div>
+
+                        <div class="w-full md:w-40">
+                             <label for="delimiterType" class="block text-sm font-medium text-gray-700">Délimiteur Décimal</label>
+                            <select id="delimiterType" class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm bg-white">
+                                <option value=",">Virgule (,)</option>
+                                <option value=".">Point (.)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="flex space-x-4 pt-2">
+                        <label class="interactive-label hover:bg-green-100">
+                            <input type="checkbox" id="signInclude" class="checkbox-custom h-5 w-5 text-green-600 rounded">
+                            <span class="ml-2">Inclure Signe Aléatoire (+/-)</span>
+                        </label>
+                        <label class="interactive-label hover:bg-green-100">
+                            <input type="checkbox" id="scientificNotation" class="checkbox-custom h-5 w-5 text-green-600 rounded">
+                            <span class="ml-2">Notation Scientifique (E-notation)</span>
+                        </label>
+                    </div>
+
+                     <p id="errorNumber" class="text-sm text-red-600 hidden font-medium mt-4"></p>
+                </div>
+            </fieldset>
+
+            <button type="submit" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-black py-4 px-4 rounded-xl text-xl transition duration-200 ease-in-out shadow-lg shadow-sky-500/40 transform hover:scale-[1.005]">
+                ✨ EXÉCUTER LA GÉNÉRATION
+            </button>
+        </form>
+
+        <!-- Zone de Résultat -->
+        <div class="mt-12">
+            <h2 class="text-3xl font-bold text-gray-900 mb-4 flex items-center">
+                <span class="mr-2 text-sky-600">➡️</span> Résultat(s)
+            </h2>
+            <div id="resultOutput" class="p-6 bg-gray-100 border border-gray-300 rounded-xl break-all min-h-[6rem] flex items-start justify-start text-xl text-gray-700 font-mono select-all overflow-auto whitespace-pre-wrap max-h-96">
+                Le résultat de la génération apparaîtra ici.
+            </div>
+            <button id="copyButton" class="mt-4 w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl transition duration-150 ease-in-out hidden">
+                Copier tout le Résultat dans le Presse-papiers
+            </button>
+        </div>
+
+        <!-- Modale/Message pour la copie -->
+        <div id="copyMessage" class="fixed top-6 right-6 bg-green-500 text-white py-3 px-6 rounded-lg shadow-xl transition-opacity duration-300 opacity-0 pointer-events-none text-md font-semibold">
+            Copié avec succès !
+        </div>
+    </div>
+
+    <!-- MODALE DE CONFIRMATION DE GRANDE TAILLE -->
+    <div id="largeGenerationModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="bg-white rounded-xl p-8 max-w-lg mx-4 shadow-2xl transform transition-all">
+            <div class="text-center">
+                <svg class="mx-auto h-12 w-12 text-yellow-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.654-1.637 1.896-3.096L14.39 5.096c-.75-1.459-2.836-1.459-3.586 0L4.172 15.904c-.75 1.459.364 3.096 1.896 3.096z" />
+                </svg>
+                <h3 class="mt-2 text-xl font-bold text-gray-900" id="modal-title">Attention: Grande Génération Demandée</h3>
+                <div class="mt-4">
+                    <p class="text-md text-gray-600">
+                        Vous avez demandé la génération de plus de <span class="font-bold text-red-600">10 000</span> caractères au total.
+                    </p>
+                    <p class="text-md text-gray-600 mt-2 font-semibold">
+                        Ceci peut entraîner des ralentissements importants ou potentiellement faire planter votre navigateur. Voulez-vous continuer ?
+                    </p>
+                </div>
+            </div>
+            <div class="mt-6 flex justify-end space-x-3">
+                <button type="button" id="cancelGenerationButton" class="inline-flex justify-center rounded-lg border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none transition duration-150">
+                    Annuler
+                </button>
+                <button type="button" id="confirmGenerationButton" class="inline-flex justify-center rounded-lg border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 focus:outline-none transition duration-150">
+                    Continuer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Références DOM ---
+        const form = document.getElementById('generatorForm');
+        // Standard Checks
+        const includeUppercase = document.getElementById('includeUppercase');
+        const includeLowercase = document.getElementById('includeLowercase');
+        const includeNumbers = document.getElementById('includeNumbers');
+        const usePresetSpecial = document.getElementById('usePresetSpecial');
+        const useExternalCustom = document.getElementById('useExternalCustom');
+        const externalCustomChars = document.getElementById('externalCustomChars');
+        const totalLengthInput = document.getElementById('totalLength');
+        const excludeChars = document.getElementById('excludeChars');
+        const uniqueCharsOnly = document.getElementById('uniqueCharsOnly');
+
+        // New Complexity & Inclusion Features
+        const excludeVowels = document.getElementById('excludeVowels');
+        const excludeAmbiguous = document.getElementById('excludeAmbiguous');
+        const minInclude = document.getElementById('minInclude');
+        const noAdjacentRepeat = document.getElementById('noAdjacentRepeat');
+        const charWeights = document.getElementById('charWeights');
+        const startType = document.getElementById('startType');
+        
+        // NOUVEAUTÉ 1: Décalage
+        const charShiftAmount = document.getElementById('charShiftAmount');
+        // NOUVEAUTÉ 2: Contrainte de Position
+        const positionConstraint = document.getElementById('positionConstraint');
+        // NOUVEAUTÉ 3: Préfixe/Suffixe List
+        const prefixList = document.getElementById('prefixList');
+        // NOUVEAUTÉ 4: Standardisation de Casse
+        const caseStandardizationRadios = document.getElementsByName('caseStandardization');
+        // NOUVEAUTÉ 5: Checksum
+        const appendChecksum = document.getElementById('appendChecksum');
+
+
+        // Format & Output Features
+        const numResults = document.getElementById('numResults');
+        const lineDelimiter = document.getElementById('lineDelimiter');
+        const alternateCase = document.getElementById('alternateCase');
+        const titleCase = document.getElementById('titleCase');
+        const base64Mode = document.getElementById('base64Mode');
+        const hexMode = document.getElementById('hexMode');
+        const uuidMode = document.getElementById('uuidMode');
+        const datePrefix = document.getElementById('datePrefix');
+        const timestampSuffix = document.getElementById('timestampSuffix');
+        const prefixInput = document.getElementById('prefix');
+        const suffixInput = document.getElementById('suffix');
+
+        // Grouping & Padding
+        const groupSizeInput = document.getElementById('groupSize');
+        const groupDelimiterInput = document.getElementById('groupDelimiter');
+        const groupFromRight = document.getElementById('groupFromRight');
+        const skipLastDelimiter = document.getElementById('skipLastDelimiter');
+        const paddingLength = document.getElementById('paddingLength');
+        const paddingChar = document.getElementById('paddingChar');
+        const paddingDirection = document.getElementById('paddingDirection');
+
+        // Number Mode
+        const structureAsNumber = document.getElementById('structureAsNumber');
+        const numberDetails = document.getElementById('numberDetails');
+        const digitsBeforeInput = document.getElementById('digitsBefore');
+        const digitsAfterInput = document.getElementById('digitsAfter');
+        const delimiterType = document.getElementById('delimiterType');
+        const signInclude = document.getElementById('signInclude');
+        const scientificNotation = document.getElementById('scientificNotation');
+
+        // Output and Error
+        const resultOutput = document.getElementById('resultOutput');
+        const copyButton = document.getElementById('copyButton');
+        const copyMessage = document.getElementById('copyMessage');
+        const errorString = document.getElementById('errorString');
+        const errorNumber = document.getElementById('errorNumber');
+
+        // Modal Elements
+        const largeGenerationModal = document.getElementById('largeGenerationModal');
+        const confirmGenerationButton = document.getElementById('confirmGenerationButton');
+        const cancelGenerationButton = document.getElementById('cancelGenerationButton');
+
+        // CONSTANTE
+        const MAX_SAFE_CHARS = 10000;
+        
+        // Jeux de caractères de base (étendus)
+        const CHAR_SETS = {
+            UC: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+            LC: 'abcdefghijklmnopqrstuvwxyz',
+            DIGITS: '0123456789',
+            SPECIAL: '!@#$%^&*()-_+=[]{}|;:,.<>?/~',
+            VOWELS: 'AEIOUYaeiouy',
+            AMBIGUOUS: '1lI0O',
+            HEX: '0123456789ABCDEF',
+        };
+
+        // --- Fonctions Utilitaires Générales ---
+
+        function getRandomChar(charSet) {
+            if (!charSet || charSet.length === 0) return '';
+            const index = Math.floor(Math.random() * charSet.length);
+            return charSet[index];
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function parseWeights(weightsStr) {
+            if (!weightsStr) return null;
+            const weights = {};
+            const parts = weightsStr.split(',').map(p => p.trim()).filter(p => p.length > 0);
+            
+            for (const part of parts) {
+                const [char, weightStr] = part.split(':').map(s => s.trim());
+                const weight = parseInt(weightStr);
+                if (char && !isNaN(weight) && weight > 0) {
+                    weights[char] = weight;
+                }
+            }
+            return Object.keys(weights).length > 0 ? weights : null;
+        }
+
+        function buildWeightedCharSet(baseCharSet, weights) {
+            if (!weights) return baseCharSet;
+
+            let weightedSet = '';
+            for (const char of baseCharSet) {
+                const weight = weights[char] || 1; 
+                weightedSet += char.repeat(weight);
+            }
+            return weightedSet.length > 0 ? weightedSet : baseCharSet;
+        }
+
+        /**
+         * NOUVEAUTÉ 5: Calcule un Checksum simple (Somme des chiffres Modulo 10)
+         */
+        function calculateSimpleChecksum(str) {
+            let sum = 0;
+            for (let i = 0; i < str.length; i++) {
+                const char = str[i];
+                // Ne somme que les chiffres
+                if (/[0-9]/.test(char)) {
+                    sum += parseInt(char, 10);
+                }
+            }
+            return (sum % 10).toString();
+        }
+
+        /**
+         * NOUVEAUTÉ 1: Applique un décalage de type Chiffrement de César
+         */
+        function applyShiftCipher(str) {
+            const shift = parseInt(charShiftAmount.value) % 26;
+            if (shift === 0) return str;
+            
+            let result = '';
+            for (let i = 0; i < str.length; i++) {
+                let char = str[i];
+                const charCode = char.charCodeAt(0);
+
+                // Décalage des majuscules (A-Z)
+                if (charCode >= 65 && charCode <= 90) { 
+                    char = String.fromCharCode(((charCode - 65 + shift) % 26) + 65);
+                } 
+                // Décalage des minuscules (a-z)
+                else if (charCode >= 97 && charCode <= 122) { 
+                    char = String.fromCharCode(((charCode - 97 + shift) % 26) + 97);
+                }
+                // Décalage des chiffres (0-9) - modulo 10
+                 else if (charCode >= 48 && charCode <= 57) { 
+                    char = String.fromCharCode(((charCode - 48 + (shift % 10)) % 10) + 48);
+                }
+                
+                result += char;
+            }
+            return result;
+        }
+        
+        // --- Logique de Transformation et Formatage ---
+
+        function applyPadding(str) {
+            const length = parseInt(paddingLength.value);
+            const char = paddingChar.value || ' ';
+            const direction = paddingDirection.value;
+
+            if (length <= 0) return str;
+
+            if (str.length > length) {
+                return str.substring(0, length); // Troncature
+            }
+
+            if (str.length < length) {
+                const paddingNeeded = length - str.length;
+                const padding = char.repeat(paddingNeeded);
+
+                if (direction === 'LEFT') {
+                    return padding + str;
+                } else {
+                    return str + padding;
+                }
+            }
+            return str;
+        }
+
+        function applyGrouping(str) {
+            const size = parseInt(groupSizeInput.value);
+            const delimiter = groupDelimiterInput.value || '';
+            const skipLast = skipLastDelimiter.checked;
+            const groupRight = groupFromRight.checked;
+
+            if (size <= 0 || str.length === 0) {
+                return str;
+            }
+
+            let parts = [];
+            let i = 0;
+            const L = str.length;
+
+            if (groupRight) {
+                // Groupement à partir de la droite
+                const firstGroupSize = L % size;
+                let startIndex = 0;
+
+                if (firstGroupSize > 0) {
+                    parts.push(str.substring(0, firstGroupSize));
+                    startIndex = firstGroupSize;
+                }
+                
+                for (i = startIndex; i < L; i += size) {
+                    parts.push(str.substring(i, i + size));
+                }
+                
+            } else {
+                // Groupement à partir de la gauche (Normal)
+                for (i = 0; i < L; i += size) {
+                    parts.push(str.substring(i, i + size));
+                }
+            }
+
+            let result = parts.join(delimiter);
+            
+            // Si l'option est cochée et que le dernier caractère est le délimiteur
+            if (skipLast && result.endsWith(delimiter)) {
+                result = result.substring(0, result.length - delimiter.length);
+            }
+
+            return result;
+        }
+
+        function applyCaseTransformations(str) {
+            let result = str;
+
+            // NOUVEAUTÉ 4: Standardisation (Prioritaire sur Alterné/Title)
+            let caseStandard = Array.from(caseStandardizationRadios).find(r => r.checked).value;
+            
+            if (caseStandard === 'UPPER') {
+                return str.toUpperCase();
+            } else if (caseStandard === 'LOWER') {
+                return str.toLowerCase();
+            }
+
+            // Casse Alternée
+            if (alternateCase.checked) {
+                result = result.split('').map((char, index) => {
+                    if (/[a-zA-Z]/.test(char)) {
+                        return index % 2 === 0 ? char.toLowerCase() : char.toUpperCase();
+                    }
+                    return char;
+                }).join('');
+            }
+
+            // Title Case
+            if (titleCase.checked && groupDelimiterInput.value) {
+                 const delimiter = groupDelimiterInput.value;
+                 result = result.split(delimiter).map(group => {
+                    if (group.length > 0) {
+                        return group.charAt(0).toUpperCase() + group.slice(1).toLowerCase();
+                    }
+                    return group;
+                 }).join(delimiter);
+            }
+
+            return result;
+        }
+
+        // --- Logique de Génération Spéciale (UUID / Nombre) ---
+        
+        function generateUUID() {
+            let uuid = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                const r = Math.random() * 16 | 0;
+                const v = c === 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+            return uuid.toUpperCase();
+        }
+        
+        function generateStructuredNumber() {
+            const digitsBefore = parseInt(digitsBeforeInput.value);
+            const digitsAfter = parseInt(digitsAfterInput.value);
+            const delimiter = delimiterType.value;
+            const sign = signInclude.checked ? (Math.random() < 0.5 ? '+' : '-') : '';
+            const sciNotation = scientificNotation.checked;
+
+            if (digitsBefore <= 0 || digitsAfter < 0) {
+                errorNumber.textContent = "Les nombres de chiffres doivent être valides (Avant > 0, Après >= 0).";
+                errorNumber.classList.remove('hidden');
+                return "Erreur de configuration";
+            }
+            
+            if (sciNotation) {
+                let mantissa = '';
+                mantissa += Math.floor(Math.random() * 9) + 1; // 1-9
+                mantissa += '.';
+                
+                for (let i = 1; i < digitsBefore; i++) {
+                    mantissa += Math.floor(Math.random() * 10);
+                }
+
+                const maxExponent = 15;
+                const exponent = Math.floor(Math.random() * maxExponent) - Math.floor(maxExponent/2); // exposant positif ou négatif
+                
+                return sign + mantissa + 'E' + (exponent >= 0 ? '+' : '') + exponent.toString();
+            }
+
+            let numPart = '';
+            for (let i = 0; i < digitsBefore; i++) {
+                const digit = (i === 0 && digitsBefore > 1) ?
+                    Math.floor(Math.random() * 9) + 1 : 
+                    Math.floor(Math.random() * 10);
+                numPart += digit;
+            }
+            
+            if (digitsAfter === 0) {
+                return sign + numPart;
+            }
+            
+            let decPart = '';
+            for (let i = 0; i < digitsAfter; i++) {
+                decPart += Math.floor(Math.random() * 10);
+            }
+
+            return sign + numPart + delimiter + decPart;
+        }
+
+
+        /**
+         * Génère une seule chaîne aléatoire (Mode Chaîne).
+         */
+        function generateSingleCode() {
+            if (uuidMode.checked) {
+                return formatAndTransform(generateUUID());
+            }
+
+            const totalLength = parseInt(totalLengthInput.value);
+            const exclude = excludeChars.value;
+            const isUniqueOnly = uniqueCharsOnly.checked;
+            const positionC = positionConstraint.value;
+
+            // 1. Définir le jeu de caractères total initial
+            let charSet = {
+                UC: includeUppercase.checked ? CHAR_SETS.UC : '',
+                LC: includeLowercase.checked ? CHAR_SETS.LC : '',
+                DIGITS: includeNumbers.checked ? CHAR_SETS.DIGITS : '',
+                SPECIAL: usePresetSpecial.checked ? CHAR_SETS.SPECIAL : '',
+                CUSTOM: useExternalCustom.checked ? externalCustomChars.value : '',
+            };
+            
+            let allCharSet = Object.values(charSet).join('');
+            
+            // Appliquer les sorties Hex
+            if (hexMode.checked) {
+                allCharSet = CHAR_SETS.HEX;
+                charSet.UC = 'ABCDEF';
+                charSet.LC = '';
+                charSet.DIGITS = '0123456789';
+                charSet.SPECIAL = charSet.CUSTOM = '';
+            }
+
+            // Appliquer les exclusions automatiques
+            if (excludeVowels.checked) allCharSet = allCharSet.split('').filter(c => !CHAR_SETS.VOWELS.includes(c)).join('');
+            if (excludeAmbiguous.checked) allCharSet = allCharSet.split('').filter(c => !CHAR_SETS.AMBIGUOUS.includes(c)).join('');
+
+            // 2. Supprimer les caractères à exclure manuellement
+            for (const char of exclude) {
+                allCharSet = allCharSet.split(char).join('');
+            }
+            
+            if (allCharSet.length === 0) {
+                throw new Error("Aucun caractère disponible après l'application des filtres/exclusions.");
+            }
+
+            if (totalLength <= 0) {
+                throw new Error("La longueur totale doit être supérieure à 0.");
+            }
+
+            if (isUniqueOnly && totalLength > allCharSet.length) {
+                throw new Error(`Longueur demandée (${totalLength}) supérieure au nombre de caractères uniques disponibles (${allCharSet.length}).`);
+            }
+            
+            // 3. Appliquer les poids de caractères (à l'ensemble du jeu)
+            const weights = parseWeights(charWeights.value);
+            let generationSet = buildWeightedCharSet(allCharSet, weights);
+
+            // 4. Préparer les inclusions minimales
+            const requiredChars = [];
+            if (minInclude.checked) {
+                if (charSet.UC.length > 0) requiredChars.push(getRandomChar(charSet.UC.split('').filter(c => allCharSet.includes(c)).join('')));
+                if (charSet.LC.length > 0) requiredChars.push(getRandomChar(charSet.LC.split('').filter(c => allCharSet.includes(c)).join('')));
+                if (charSet.DIGITS.length > 0) requiredChars.push(getRandomChar(charSet.DIGITS.split('').filter(c => allCharSet.includes(c)).join('')));
+                if (charSet.SPECIAL.length > 0) requiredChars.push(getRandomChar(charSet.SPECIAL.split('').filter(c => allCharSet.includes(c)).join('')));
+            }
+
+            let coreLength = totalLength;
+            
+            // --- Génération Core ---
+            let randomCore = '';
+
+            if (isUniqueOnly) {
+                // Pour les uniques, on mélange le jeu de caractères et on prend le début
+                randomCore = shuffleArray(generationSet.split('')).slice(0, totalLength).join('');
+            } else {
+                coreLength = Math.max(0, totalLength - requiredChars.length); 
+            
+                let lastChar = null;
+                for (let i = 0; i < coreLength; i++) {
+                    let currentSet = generationSet;
+
+                    // NOUVEAUTÉ 2: Contrainte de Position
+                    const isEvenPosition = (i % 2 === 0);
+                    if (positionC !== 'NONE') {
+                        const digitSet = charSet.DIGITS.split('').filter(c => allCharSet.includes(c)).join('');
+                        const nonDigitSet = allCharSet.split('').filter(c => !charSet.DIGITS.includes(c)).join('');
+                        
+                        // Position Paire (0, 2, 4...)
+                        if (positionC === 'EVEN' && isEvenPosition) {
+                             currentSet = buildWeightedCharSet(digitSet.length > 0 ? digitSet : allCharSet, weights);
+                        } else if (positionC === 'EVEN' && !isEvenPosition) {
+                            currentSet = buildWeightedCharSet(nonDigitSet.length > 0 ? nonDigitSet : allCharSet, weights);
+                        }
+                        // Position Impaire (1, 3, 5...)
+                        else if (positionC === 'ODD' && !isEvenPosition) {
+                            currentSet = buildWeightedCharSet(digitSet.length > 0 ? digitSet : allCharSet, weights);
+                        } else if (positionC === 'ODD' && isEvenPosition) {
+                            currentSet = buildWeightedCharSet(nonDigitSet.length > 0 ? nonDigitSet : allCharSet, weights);
+                        }
+                    }
+
+                    let char = getRandomChar(currentSet);
+                    
+                    // Gestion de la non-répétition adjacente
+                    if (noAdjacentRepeat.checked && char === lastChar) {
+                        let attempts = 0;
+                        let newChar = char;
+                        while (newChar === lastChar && attempts < 5) {
+                            newChar = getRandomChar(currentSet);
+                            attempts++;
+                        }
+                        char = newChar;
+                    }
+
+                    randomCore += char;
+                    lastChar = char;
+                }
+                
+                // Ajouter les caractères requis et mélanger
+                let finalCoreArray = shuffleArray((randomCore + requiredChars.join('')).split(''));
+                
+                // Si la longueur finale > totalLength
+                if (finalCoreArray.length > totalLength) {
+                    finalCoreArray = finalCoreArray.slice(0, totalLength);
+                }
+
+                // Gérer le type de caractère de début
+                const startTypeVal = startType.value;
+                if (startTypeVal !== 'ANY' && finalCoreArray.length > 0) {
+                    let requiredSet = (startTypeVal === 'LETTER') ? (CHAR_SETS.UC + CHAR_SETS.LC) : CHAR_SETS.DIGITS;
+                    let firstChar = finalCoreArray.find(c => requiredSet.includes(c));
+                    
+                    if (firstChar) {
+                        const originalFirstIndex = finalCoreArray.indexOf(firstChar);
+                        if (originalFirstIndex !== 0) {
+                            [finalCoreArray[0], finalCoreArray[originalFirstIndex]] = [finalCoreArray[originalFirstIndex], finalCoreArray[0]];
+                        }
+                    } 
+                }
+                
+                randomCore = finalCoreArray.join('');
+            }
+
+            // 5. Appliquer les transformations et le formatage
+            return formatAndTransform(randomCore);
+        }
+
+        /**
+         * Applique le groupement, la casse, le préfixe/suffixe, le padding et l'encodage.
+         */
+        function formatAndTransform(coreCode) {
+            let result = coreCode;
+            
+            // NOUVEAUTÉ 1: Appliquer le décalage de caractères (Avant tout formatage)
+            result = applyShiftCipher(result);
+
+            // 1. Appliquer le Base64 (avant groupement)
+            if (base64Mode.checked) {
+                try {
+                    result = btoa(unescape(encodeURIComponent(result)));
+                } catch (e) {
+                    console.error("Erreur Base64: La chaîne contient des caractères non pris en charge.", e);
+                    result = coreCode;
+                }
+            }
+            
+            // 2. Appliquer le groupement
+            result = applyGrouping(result);
+
+            // 3. Appliquer les transformations de Casse 
+            result = applyCaseTransformations(result);
+            
+            // 4. Assembler avec préfixe et suffixe manuel/liste
+            let finalPrefix = prefixInput.value;
+            let finalSuffix = suffixInput.value;
+            
+            const listType = document.querySelector('input[name="listType"]:checked')?.value;
+            const listContent = prefixList.value.trim().split('\n').map(s => s.trim()).filter(s => s.length > 0);
+            
+            if (listContent.length > 0) {
+                const randomItem = listContent[Math.floor(Math.random() * listContent.length)];
+                if (listType === 'PREFIX') {
+                    finalPrefix = randomItem + (finalPrefix ? finalPrefix : '');
+                } else if (listType === 'SUFFIX') {
+                    finalSuffix = (finalSuffix ? finalSuffix : '') + randomItem;
+                }
+            }
+
+
+            // 5. Appliquer les préfixes/suffixes automatiques (date/timestamp)
+            if (datePrefix.checked) {
+                const now = new Date();
+                const dateStr = now.getFullYear().toString() + (now.getMonth() + 1).toString().padStart(2, '0') + now.getDate().toString().padStart(2, '0');
+                finalPrefix = dateStr + (finalPrefix ? finalPrefix : '_');
+            }
+            
+            if (timestampSuffix.checked) {
+                finalSuffix = (finalSuffix ? finalSuffix : '_') + Date.now().toString();
+            }
+
+            result = finalPrefix + result + finalSuffix;
+            
+            // NOUVEAUTÉ 5: Ajouter Checksum (après préfixe/suffixe pour qu'il inclue tous les chiffres)
+            if (appendChecksum.checked) {
+                const checksumDigit = calculateSimpleChecksum(result);
+                result += checksumDigit;
+            }
+
+            // 6. Appliquer le padding (longueur fixe)
+            result = applyPadding(result);
+            
+            return result;
+        }
+
+        /**
+         * Fonction principale pour lancer la génération après validation/confirmation.
+         */
+        function runGeneration() {
+            largeGenerationModal.classList.add('hidden');
+            
+            errorString.classList.add('hidden');
+            errorNumber.classList.add('hidden');
+            copyButton.classList.add('hidden');
+
+            const results = [];
+            const num = parseInt(numResults.value) || 1;
+            
+            let finalDelimiter = lineDelimiter.value;
+            if (finalDelimiter === 'SPACE') finalDelimiter = ' ';
+            if (finalDelimiter === '\\n') finalDelimiter = '\n';
+
+            try {
+                if (structureAsNumber.checked) {
+                    for (let i = 0; i < num; i++) {
+                        results.push(generateStructuredNumber());
+                    }
+                    if (results.some(r => r.startsWith("Erreur"))) return;
+
+                } else {
+                    for (let i = 0; i < num; i++) {
+                        results.push(generateSingleCode());
+                    }
+                }
+                
+                resultOutput.textContent = results.join(finalDelimiter);
+                resultOutput.classList.add('text-gray-700', 'text-xl', 'font-mono', 'select-all');
+                resultOutput.classList.remove('text-red-600', 'font-semibold', 'text-lg', 'select-none');
+                resultOutput.style.whiteSpace = 'pre-wrap';
+                copyButton.classList.remove('hidden');
+
+            } catch (error) {
+                resultOutput.textContent = "Erreur: " + error.message;
+                resultOutput.classList.remove('text-gray-700', 'text-xl', 'font-mono', 'select-all');
+                resultOutput.classList.add('text-red-600', 'font-semibold', 'text-lg', 'select-none');
+                resultOutput.style.whiteSpace = 'normal';
+            }
+        }
+
+
+        // --- Gestion des Événements ---
+
+        // Masquer/Afficher les détails de la structure numérique
+        structureAsNumber.addEventListener('change', () => {
+            if (structureAsNumber.checked) {
+                numberDetails.classList.remove('hidden');
+            } else {
+                numberDetails.classList.add('hidden');
+            }
+        });
+
+        // Soumission du formulaire (avec vérification de la limite)
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            if (!structureAsNumber.checked) {
+                const length = parseInt(totalLengthInput.value) || 0;
+                const count = parseInt(numResults.value) || 0;
+                const totalChars = length * count;
+
+                if (totalChars > MAX_SAFE_CHARS) {
+                    largeGenerationModal.classList.remove('hidden');
+                    return;
+                }
+            }
+            
+            runGeneration();
+        });
+
+        // Gestion des boutons de la Modale de Confirmation
+        confirmGenerationButton.addEventListener('click', runGeneration);
+
+        cancelGenerationButton.addEventListener('click', () => {
+            largeGenerationModal.classList.add('hidden');
+        });
+
+
+        // Gestion du bouton Copier
+        copyButton.addEventListener('click', () => {
+            const textToCopy = resultOutput.textContent;
+            const tempInput = document.createElement('textarea');
+            tempInput.value = textToCopy;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+
+            try {
+                document.execCommand('copy');
+                copyMessage.classList.remove('opacity-0', 'pointer-events-none');
+                copyMessage.classList.add('opacity-100');
+                setTimeout(() => {
+                    copyMessage.classList.remove('opacity-100');
+                    copyMessage.classList.add('opacity-0', 'pointer-events-none');
+                }, 2000);
+            } catch (err) {
+                console.error('Erreur lors de la copie: ', err);
+            } finally {
+                document.body.removeChild(tempInput);
+            }
+        });
+
+        // Initialisation : cacher les détails numériques par défaut
+        window.onload = () => {
+             numberDetails.classList.add('hidden');
+        };
+    </script>
+</body>
+</html>
+
